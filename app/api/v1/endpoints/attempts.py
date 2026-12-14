@@ -67,13 +67,18 @@ async def submit_exam_attempt(
         )
 
     await db.commit()
-    await db.refresh(attempt)
 
     # Yeni deneme eklendiği için Redis'teki analitik önbelleğini temizle
     r = await get_redis()
     await r.delete(f"analytics:user:{current_user.id}:profile:{profile.id}")
 
-    return attempt
+    # Oluşturulan denemeyi konu detaylarıyla (breakdowns) birlikte tekrar yükleyip döndür
+    created_result = await db.execute(
+        select(ExamAttempt)
+        .options(selectinload(ExamAttempt.breakdowns))
+        .where(ExamAttempt.id == attempt.id)
+    )
+    return created_result.scalars().first()
 
 
 @router.get("/{exam_profile_id}", response_model=list[AttemptResponse])
@@ -84,8 +89,9 @@ async def list_attempts_for_exam(
 ):
     result = await db.execute(
         select(ExamAttempt)
+        .options(selectinload(ExamAttempt.breakdowns))
         .join(ExamProfile)
         .where(ExamAttempt.exam_profile_id == exam_profile_id, ExamProfile.user_id == current_user.id)
-        .order_by(ExamAttempt.attempt_date.desc())
+        .order_by(ExamAttempt.attempt_date.asc())
     )
     return result.scalars().all()

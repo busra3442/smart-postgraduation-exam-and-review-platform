@@ -53,6 +53,17 @@ class AttemptCreate(BaseModel):
     breakdowns: list[BreakdownInput] = Field(..., min_length=1)
 
 
+class AttemptBreakdownResponse(BaseModel):
+    topic_id: int
+    correct_count: int
+    wrong_count: int
+    empty_count: int
+    time_spent_minutes: float | None = None
+
+    class Config:
+        from_attributes = True
+
+
 class AttemptResponse(BaseModel):
     id: int
     exam_profile_id: int
@@ -63,6 +74,7 @@ class AttemptResponse(BaseModel):
     total_net: float
     estimated_score: float
     duration_used_minutes: int | None
+    breakdowns: list[AttemptBreakdownResponse] = []
 
     class Config:
         from_attributes = True
@@ -92,3 +104,9 @@ class ReviewCardResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class ReviewCardUpdate(BaseModel):
+    topic_id: int | None = None
+    front_content: str | None = Field(default=None, min_length=1)
+    back_content: str | None = Field(default=None, min_length=1)
+    error_reason: str | None = Field(default=None, max_length=80)
