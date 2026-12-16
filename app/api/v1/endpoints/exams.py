@@ -10,9 +10,55 @@ from app.api.deps import get_current_user
 
 router = APIRouter()
 
+YOKDIL_TOPICS_TEMPLATE = [
+    ("Kelime Bilgisi (Vocabulary)", 6),
+    ("Dil Bilgisi (Grammar)", 14),
+    ("Cloze Test (Boşluk Doldurma)", 10),
+    ("Cümle Tamamlama", 11),
+    ("İngilizce - Türkçe Çeviri", 6),
+    ("Türkçe - İngilizce Çeviri", 6),
+    ("Paragraf Tamamlama", 6),
+    ("Anlam Bütünlüğünü Bozan Cümle", 6),
+    ("Okuma Parçaları (Paragraf)", 15),
+]
+
+
+async def ensure_yokdil_template_exists(db: AsyncSession) -> None:
+    """Veritabanında bağımsız YÖKDİL şablonu yoksa 80 soruluk gerçek dağılımla otomatik oluşturur."""
+    res = await db.execute(
+        select(ExamProfile).where(
+            ExamProfile.is_template == True,
+            ExamProfile.title == "YÖKDİL Hazır Şablonu",
+        )
+    )
+    if res.scalars().first():
+        return
+
+    yokdil_tpl = ExamProfile(
+        title="YÖKDİL Hazır Şablonu",
+        is_template=True,
+        target_score=80.0,
+        max_score=100.0,
+        duration_minutes=180,
+        penalty_ratio=0.0,
+    )
+    db.add(yokdil_tpl)
+    await db.flush()
+
+    for t_name, q_count in YOKDIL_TOPICS_TEMPLATE:
+        db.add(
+            ExamTopic(
+                exam_profile_id=yokdil_tpl.id,
+                name=t_name,
+                question_count=q_count,
+            )
+        )
+    await db.commit()
+
 
 @router.get("/templates", response_model=list[ExamProfileResponse])
 async def list_exam_templates(db: AsyncSession = Depends(get_db)):
+    await ensure_yokdil_template_exists(db)
     result = await db.execute(
         select(ExamProfile)
         .options(selectinload(ExamProfile.topics))

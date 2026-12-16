@@ -16,7 +16,6 @@ import {
   Clock,
   TrendingUp,
   RotateCcw,
-  Sparkles,
   Layers,
   Check,
   ChevronRight,
@@ -32,6 +31,7 @@ import {
   X,
   Compass,
   Pencil,
+  Languages,
 } from "lucide-react";
 
 interface Topic {
@@ -107,51 +107,94 @@ interface AcademicGoalProfile {
   targetDepartment: string;
   programType: "Tezli Yüksek Lisans" | "Tezsiz Yüksek Lisans" | "Doktora";
   alesTrack: "ALES Sayısal (SAY)" | "ALES Eşit Ağırlık (EA)" | "ALES Sözel (SÖZ)";
+  languageExamTrack:
+    | "YÖKDİL Fen Bilimleri"
+    | "YÖKDİL Sağlık Bilimleri"
+    | "YÖKDİL Sosyal Bilimler"
+    | "YDS (Yabancı Dil Bilgisi Seviye Tespit Sınavı)";
   alesTargetScore: number;
   ydsTargetScore: number;
 }
 
 const DEFAULT_ACADEMIC_PROFILE: AcademicGoalProfile = {
-  targetUniversity: "Hedef Üniversite Belirlenmedi",
+  targetUniversity: "Selçuk Üniversitesi",
   targetDepartment: "Bilgisayar Mühendisliği",
   programType: "Tezli Yüksek Lisans",
   alesTrack: "ALES Sayısal (SAY)",
+  languageExamTrack: "YÖKDİL Fen Bilimleri",
   alesTargetScore: 90,
   ydsTargetScore: 80,
 };
 
 const CARD_PALETTES = [
   {
-    border: "border-indigo-500/40",
-    bg: "from-indigo-950/50 via-slate-900 to-slate-900",
-    badge: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30",
-    accent: "text-indigo-400",
+    border: "border-indigo-500/50",
+    bg: "from-indigo-950/70 via-slate-900/95 to-purple-950/40",
+    badge: "bg-indigo-500/20 text-indigo-200 border-indigo-400/40",
+    accent: "text-indigo-300",
   },
   {
-    border: "border-emerald-500/40",
-    bg: "from-emerald-950/40 via-slate-900 to-slate-900",
-    badge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
-    accent: "text-emerald-400",
+    border: "border-emerald-500/50",
+    bg: "from-emerald-950/60 via-slate-900/95 to-teal-950/40",
+    badge: "bg-emerald-500/20 text-emerald-200 border-emerald-400/40",
+    accent: "text-emerald-300",
   },
   {
-    border: "border-sky-500/40",
-    bg: "from-sky-950/40 via-slate-900 to-slate-900",
-    badge: "bg-sky-500/20 text-sky-300 border-sky-500/30",
-    accent: "text-sky-400",
+    border: "border-amber-500/50",
+    bg: "from-amber-950/60 via-slate-900/95 to-orange-950/40",
+    badge: "bg-amber-500/20 text-amber-200 border-amber-400/40",
+    accent: "text-amber-300",
   },
   {
-    border: "border-amber-500/40",
-    bg: "from-amber-950/40 via-slate-900 to-slate-900",
-    badge: "bg-amber-500/20 text-amber-300 border-amber-500/30",
-    accent: "text-amber-400",
+    border: "border-sky-500/50",
+    bg: "from-sky-950/60 via-slate-900/95 to-cyan-950/40",
+    badge: "bg-sky-500/20 text-sky-200 border-sky-400/40",
+    accent: "text-sky-300",
   },
   {
-    border: "border-fuchsia-500/40",
-    bg: "from-fuchsia-950/40 via-slate-900 to-slate-900",
-    badge: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30",
-    accent: "text-fuchsia-400",
+    border: "border-fuchsia-500/50",
+    bg: "from-fuchsia-950/60 via-slate-900/95 to-pink-950/40",
+    badge: "bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/40",
+    accent: "text-fuchsia-300",
   },
 ];
+
+function getExamDisplayLabel(title: string): string {
+  const clean = title.replace("Hazır Şablonu", "").trim();
+  if (clean.toUpperCase() === "YÖKDİL") {
+    return "YÖKDİL";
+  }
+  if (clean.toUpperCase().includes("YDS")) {
+    return "YDS";
+  }
+  return clean;
+}
+
+function getExamTheme(title: string) {
+  const upper = title.replace("Hazır Şablonu", "").trim().toUpperCase();
+  if (upper === "YÖKDİL") {
+    return {
+      activeBtn: "bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-500/25",
+      badge: "bg-amber-900/60 text-amber-100",
+      textAccent: "text-amber-400",
+      borderAccent: "border-amber-500/40",
+    };
+  }
+  if (upper.includes("YDS")) {
+    return {
+      activeBtn: "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25",
+      badge: "bg-emerald-900/60 text-emerald-100",
+      textAccent: "text-emerald-400",
+      borderAccent: "border-emerald-500/40",
+    };
+  }
+  return {
+    activeBtn: "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/25",
+    badge: "bg-indigo-900/60 text-indigo-100",
+    textAccent: "text-indigo-400",
+    borderAccent: "border-indigo-500/40",
+  };
+}
 
 function parseCardMeta(errorReason: string | null): { attemptIndex: number; cleanReason: string } {
   if (!errorReason) return { attemptIndex: 1, cleanReason: "Bilgi Eksikliği" };
@@ -251,8 +294,9 @@ export default function HomePage() {
       if (savedProfile) {
         try {
           const parsed = JSON.parse(savedProfile);
-          setAcademicProfile(parsed);
-          setDraftProfile(parsed);
+          const merged = { ...DEFAULT_ACADEMIC_PROFILE, ...parsed };
+          setAcademicProfile(merged);
+          setDraftProfile(merged);
         } catch {
           // Hatalı JSON durumunda varsayılanı koru
         }
@@ -314,16 +358,20 @@ export default function HomePage() {
       setUser(meData);
       await refreshCards();
 
-      let finalExams: ExamProfile[] = examsData;
+      let finalExams: ExamProfile[] = [...examsData];
 
-      if (examsData.length === 0 && tplData.length > 0) {
+      // Eksik olan herhangi bir şablon (örneğin yeni eklenen YÖKDİL) varsa kullanıcıya otomatik klonla
+      const existingTitles = new Set(finalExams.map((e) => getExamDisplayLabel(e.title).toUpperCase()));
+      const missingTemplates = (tplData as ExamProfile[]).filter(
+        (tpl) => !existingTitles.has(getExamDisplayLabel(tpl.title).toUpperCase())
+      );
+
+      if (missingTemplates.length > 0) {
         setIsInitializing(true);
-        const clonedList: ExamProfile[] = [];
-        for (const tpl of tplData) {
+        for (const tpl of missingTemplates) {
           const created = await apiFetch(`/exams/templates/${tpl.id}/clone`, { method: "POST" });
-          clonedList.push(created);
+          finalExams.push(created);
         }
-        finalExams = clonedList;
         setIsInitializing(false);
       }
 
@@ -577,7 +625,6 @@ export default function HomePage() {
     await refreshCards();
   };
 
-  // Kart Düzenleme Başlatma
   const handleStartEditCard = (card: ReviewCard, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     const { cleanReason } = parseCardMeta(card.error_reason);
@@ -588,7 +635,6 @@ export default function HomePage() {
     setEditErrorReason(cleanReason || "Bilgi Eksikliği");
   };
 
-  // Kart Düzenlemeyi Kaydetme
   const handleSaveEditCard = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingCardId || !editFrontContent.trim() || !editBackContent.trim()) return;
@@ -645,9 +691,8 @@ export default function HomePage() {
 
   const activeExam = myExams.find((e) => e.id === selectedExamId);
   const alesExam = myExams.find((e) => e.title.toUpperCase().includes("ALES"));
-  const ydsExam = myExams.find(
-    (e) => e.title.toUpperCase().includes("YDS") || e.title.toUpperCase().includes("YÖKDİL")
-  );
+  const ydsExam = myExams.find((e) => e.title.toUpperCase().includes("YDS"));
+  const yokdilExam = myExams.find((e) => getExamDisplayLabel(e.title) === "YÖKDİL");
 
   const activeExamTopicIds = useMemo(() => {
     if (!activeExam) return new Set<number>();
@@ -667,6 +712,7 @@ export default function HomePage() {
   const deckAttemptFolders = useMemo(() => {
     const alesList = alesExam ? attemptsByExam[alesExam.id] || [] : [];
     const ydsList = ydsExam ? attemptsByExam[ydsExam.id] || [] : [];
+    const yokdilList = yokdilExam ? attemptsByExam[yokdilExam.id] || [] : [];
 
     let maxCardAttemptNum = 0;
     allCards.forEach((c) => {
@@ -674,15 +720,24 @@ export default function HomePage() {
       if (attemptIndex > maxCardAttemptNum) maxCardAttemptNum = attemptIndex;
     });
 
-    const totalSets = Math.max(1, manualDeckCount, alesList.length, ydsList.length, maxCardAttemptNum);
+    const totalSets = Math.max(
+      1,
+      manualDeckCount,
+      alesList.length,
+      ydsList.length,
+      yokdilList.length,
+      maxCardAttemptNum
+    );
 
     const alesTopicIds = new Set(alesExam?.topics.map((t) => t.id) || []);
     const ydsTopicIds = new Set(ydsExam?.topics.map((t) => t.id) || []);
+    const yokdilTopicIds = new Set(yokdilExam?.topics.map((t) => t.id) || []);
 
     return Array.from({ length: totalSets }, (_, idx) => {
       const attemptNum = idx + 1;
       const alesAtt = alesList[idx] || null;
       const ydsAtt = ydsList[idx] || null;
+      const yokdilAtt = yokdilList[idx] || null;
 
       let alesSay = { d: 0, y: 0, b: 0, net: 0 };
       let alesSoz = { d: 0, y: 0, b: 0, net: 0 };
@@ -709,18 +764,21 @@ export default function HomePage() {
       );
       const alesCardCount = cardsInThisSet.filter((c) => alesTopicIds.has(c.topic_id)).length;
       const ydsCardCount = cardsInThisSet.filter((c) => ydsTopicIds.has(c.topic_id)).length;
+      const yokdilCardCount = cardsInThisSet.filter((c) => yokdilTopicIds.has(c.topic_id)).length;
 
       return {
         attemptNum,
         alesAtt,
         ydsAtt,
+        yokdilAtt,
         alesSay,
         alesSoz,
         alesCardCount,
         ydsCardCount,
+        yokdilCardCount,
       };
     });
-  }, [alesExam, ydsExam, attemptsByExam, allCards, topicNameById, manualDeckCount]);
+  }, [alesExam, ydsExam, yokdilExam, attemptsByExam, allCards, topicNameById, manualDeckCount]);
 
   const examDueCards = useMemo(() => {
     return dueCards.filter((card) => {
@@ -775,15 +833,17 @@ export default function HomePage() {
   // GİRİŞ / KAYIT EKRANI
   if (!token) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+      <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950 via-slate-950 to-slate-950 text-slate-100 flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-slate-900/90 backdrop-blur border border-indigo-500/30 rounded-2xl p-8 shadow-2xl shadow-indigo-950/50">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-3 bg-indigo-600/20 border border-indigo-500/30 rounded-xl text-indigo-400">
+            <div className="p-3 bg-gradient-to-br from-indigo-500/30 to-purple-500/30 border border-indigo-400/40 rounded-xl text-indigo-300">
               <GraduationCap className="w-7 h-7" />
             </div>
             <div>
-              <h1 className="text-xl font-bold">Lisansüstü Sınav Asistanı</h1>
-              <p className="text-xs text-slate-400">ALES & YDS/YÖKDİL Ortak Performans ve SM-2 Platformu</p>
+              <h1 className="text-xl font-bold bg-gradient-to-r from-white via-indigo-200 to-purple-200 bg-clip-text text-transparent">
+                Lisansüstü Sınav Asistanı
+              </h1>
+              <p className="text-xs text-slate-400">ALES, YDS &amp; YÖKDİL Ortak Performans ve SM-2 Platformu</p>
             </div>
           </div>
 
@@ -828,7 +888,7 @@ export default function HomePage() {
 
             <button
               type="submit"
-              className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 rounded-lg font-medium text-sm transition cursor-pointer"
+              className="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-lg font-medium text-sm transition cursor-pointer shadow-lg shadow-indigo-600/25"
             >
               {isRegister ? "Hesap Oluştur ve Başla" : "Giriş Yap"}
             </button>
@@ -847,6 +907,13 @@ export default function HomePage() {
 
   const latestAlesScore = alesExam && allAnalytics[alesExam.id] ? allAnalytics[alesExam.id].latest_score : 0;
   const latestYdsScore = ydsExam && allAnalytics[ydsExam.id] ? allAnalytics[ydsExam.id].latest_score : 0;
+  const latestYokdilScore = yokdilExam && allAnalytics[yokdilExam.id] ? allAnalytics[yokdilExam.id].latest_score : 0;
+
+  // Simülatörde kullanıcının seçtiği dil sınavı veya en yüksek dil puanı esas alınır
+  const preferredLangIsYokdil = academicProfile.languageExamTrack.toUpperCase().includes("YÖKDİL");
+  const effectiveLangScore = preferredLangIsYokdil
+    ? latestYokdilScore || latestYdsScore
+    : latestYdsScore || latestYokdilScore;
 
   const isActiveExamAles = activeExam?.title.toUpperCase().includes("ALES");
   const customExamTargetScore = isActiveExamAles
@@ -859,7 +926,7 @@ export default function HomePage() {
   const compositeGradScore = Number(
     (
       (latestAlesScore * alesWeight) / 100 +
-      (latestYdsScore * ydsWeight) / 100 +
+      (effectiveLangScore * ydsWeight) / 100 +
       (gpa100 * gpaWeight) / 100
     ).toFixed(2)
   );
@@ -869,39 +936,45 @@ export default function HomePage() {
   const currentCard = studyDeckList[safeCardIndex];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-indigo-950/50 via-slate-950 to-slate-950 text-slate-100">
       {/* ÜST MENÜ */}
-      <header className="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-10">
+      <header className="border-b border-indigo-500/20 bg-slate-900/80 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <GraduationCap className="w-6 h-6 text-indigo-400" />
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-gradient-to-br from-indigo-500/25 to-purple-500/25 border border-indigo-400/30 rounded-xl">
+              <GraduationCap className="w-6 h-6 text-indigo-300" />
+            </div>
             <div>
-              <span className="font-bold tracking-tight block leading-none">Lisansüstü Sınav Asistanı</span>
+              <span className="font-bold tracking-tight block leading-none bg-gradient-to-r from-white via-indigo-200 to-purple-200 bg-clip-text text-transparent">
+                Lisansüstü Sınav Asistanı
+              </span>
               <span className="text-[11px] text-slate-400">
-                Toplam <strong>{totalAllExamsAttempts}</strong> Deneme Çözüldü •{" "}
-                <span className="text-indigo-400 font-medium">{academicProfile.alesTrack}</span>
+                Toplam <strong className="text-slate-200">{totalAllExamsAttempts}</strong> Deneme •{" "}
+                <span className="text-indigo-300 font-medium">{academicProfile.alesTrack}</span> •{" "}
+                <span className="text-amber-300 font-medium">{academicProfile.languageExamTrack.split(" ")[0]}</span>
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            {/* HIZLI SINAV GEÇİŞ BUTONLARI (ALES / YDS) */}
-            <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+            {/* HIZLI SINAV GEÇİŞ BUTONLARI (YDS / YÖKDİL / ALES - RENKLİ) */}
+            <div className="flex bg-slate-950/90 p-1 rounded-xl border border-slate-800 gap-1">
               {myExams.map((exam) => {
                 const isSelected = exam.id === selectedExamId;
                 const count = (attemptsByExam[exam.id] || []).length;
+                const theme = getExamTheme(exam.title);
                 return (
                   <button
                     key={exam.id}
                     onClick={() => setSelectedExamId(exam.id)}
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
-                      isSelected ? "bg-indigo-600 text-white shadow" : "text-slate-400 hover:text-slate-200"
+                      isSelected ? theme.activeBtn : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
                     }`}
                   >
-                    <span>{exam.title.replace("Hazır Şablonu", "").trim()}</span>
+                    <span>{getExamDisplayLabel(exam.title)}</span>
                     <span
                       className={`px-1.5 py-0.2 rounded text-[10px] ${
-                        isSelected ? "bg-indigo-800 text-indigo-100" : "bg-slate-800 text-slate-400"
+                        isSelected ? theme.badge : "bg-slate-800 text-slate-400"
                       }`}
                     >
                       {count}
@@ -915,14 +988,14 @@ export default function HomePage() {
             <button
               type="button"
               onClick={handleOpenProfileModal}
-              className="flex items-center gap-2 px-3 py-1.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/40 rounded-xl text-xs transition cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-slate-900 to-indigo-950/60 hover:from-slate-800 hover:to-indigo-900/60 border border-indigo-500/30 rounded-xl text-xs transition cursor-pointer"
               title="Akademik Hedef & Profil Ayarlarını Düzenle"
             >
-              <div className="w-6 h-6 rounded-full bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 flex items-center justify-center font-bold text-[11px]">
+              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold text-[11px] shadow">
                 {user?.full_name ? user.full_name.charAt(0).toUpperCase() : "U"}
               </div>
               <span className="text-slate-200 font-medium hidden sm:inline">{user?.full_name}</span>
-              <UserCog className="w-3.5 h-3.5 text-indigo-400" />
+              <UserCog className="w-3.5 h-3.5 text-indigo-300" />
             </button>
 
             <button
@@ -964,7 +1037,7 @@ export default function HomePage() {
                 }}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition whitespace-nowrap cursor-pointer ${
                   activeTab === tab.id
-                    ? "bg-indigo-600 text-white"
+                    ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-600/20"
                     : "text-slate-400 hover:text-white hover:bg-slate-800/70"
                 }`}
               >
@@ -979,10 +1052,10 @@ export default function HomePage() {
       {/* PROFİL & AKADEMİK HEDEFLER MODALI */}
       {isProfileModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
+          <div className="w-full max-w-lg bg-gradient-to-b from-slate-900 to-slate-950 border border-indigo-500/40 rounded-2xl p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-indigo-600/20 rounded-xl text-indigo-400">
+                <div className="p-2.5 bg-gradient-to-br from-indigo-500/30 to-purple-500/30 border border-indigo-400/30 rounded-xl text-indigo-300">
                   <UserCog className="w-5 h-5" />
                 </div>
                 <div>
@@ -1009,7 +1082,7 @@ export default function HomePage() {
                   required
                   value={draftProfile.targetUniversity}
                   onChange={(e) => setDraftProfile({ ...draftProfile, targetUniversity: e.target.value })}
-                  placeholder="Örn: İstanbul Teknik Üniversitesi (İTÜ) / ODTÜ"
+                  placeholder="Örn: Selçuk Üniversitesi / İTÜ / ODTÜ"
                   className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-indigo-500"
                 />
               </div>
@@ -1046,27 +1119,48 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-slate-400 mb-1">Sorumlu Olduğun ALES Puan Türü</label>
-                <select
-                  value={draftProfile.alesTrack}
-                  onChange={(e) =>
-                    setDraftProfile({
-                      ...draftProfile,
-                      alesTrack: e.target.value as AcademicGoalProfile["alesTrack"],
-                    })
-                  }
-                  className="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-indigo-500"
-                >
-                  <option value="ALES Sayısal (SAY)">ALES Sayısal (SAY) — Mühendislik / Fen Bilimleri</option>
-                  <option value="ALES Eşit Ağırlık (EA)">ALES Eşit Ağırlık (EA) — İİBF / Hukuk / Mimarlık</option>
-                  <option value="ALES Sözel (SÖZ)">ALES Sözel (SÖZ) — Sosyal / Eğitim Bilimleri</option>
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-400 mb-1">ALES Puan Türü</label>
+                  <select
+                    value={draftProfile.alesTrack}
+                    onChange={(e) =>
+                      setDraftProfile({
+                        ...draftProfile,
+                        alesTrack: e.target.value as AcademicGoalProfile["alesTrack"],
+                      })
+                    }
+                    className="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-indigo-500"
+                  >
+                    <option value="ALES Sayısal (SAY)">ALES Sayısal (SAY)</option>
+                    <option value="ALES Eşit Ağırlık (EA)">ALES Eşit Ağırlık (EA)</option>
+                    <option value="ALES Sözel (SÖZ)">ALES Sözel (SÖZ)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-slate-400 mb-1">Tercih Edilen Dil Sınavı (YDS / YÖKDİL)</label>
+                  <select
+                    value={draftProfile.languageExamTrack}
+                    onChange={(e) =>
+                      setDraftProfile({
+                        ...draftProfile,
+                        languageExamTrack: e.target.value as AcademicGoalProfile["languageExamTrack"],
+                      })
+                    }
+                    className="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-amber-500"
+                  >
+                    <option value="YÖKDİL Fen Bilimleri">YÖKDİL Fen Bilimleri (80 Soru)</option>
+                    <option value="YÖKDİL Sağlık Bilimleri">YÖKDİL Sağlık Bilimleri (80 Soru)</option>
+                    <option value="YÖKDİL Sosyal Bilimler">YÖKDİL Sosyal Bilimler (80 Soru)</option>
+                    <option value="YDS (Yabancı Dil Bilgisi Seviye Tespit Sınavı)">YDS (80 Soru)</option>
+                  </select>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl">
-                  <label className="block text-slate-400 mb-1">ALES Hedef Puanın</label>
+                <div className="p-3 bg-indigo-950/30 border border-indigo-500/30 rounded-xl">
+                  <label className="block text-indigo-300 mb-1">ALES Hedef Puanın</label>
                   <input
                     type="number"
                     min={50}
@@ -1075,12 +1169,12 @@ export default function HomePage() {
                     required
                     value={draftProfile.alesTargetScore}
                     onChange={(e) => setDraftProfile({ ...draftProfile, alesTargetScore: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-base font-bold text-indigo-400"
+                    className="w-full px-3 py-2 bg-slate-950 border border-indigo-500/40 rounded-lg text-base font-bold text-indigo-300"
                   />
                 </div>
 
-                <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl">
-                  <label className="block text-slate-400 mb-1">YDS / YÖKDİL Hedef Puanın</label>
+                <div className="p-3 bg-emerald-950/30 border border-emerald-500/30 rounded-xl">
+                  <label className="block text-emerald-300 mb-1">YDS / YÖKDİL Hedef Puanın</label>
                   <input
                     type="number"
                     min={0}
@@ -1089,7 +1183,7 @@ export default function HomePage() {
                     required
                     value={draftProfile.ydsTargetScore}
                     onChange={(e) => setDraftProfile({ ...draftProfile, ydsTargetScore: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-base font-bold text-emerald-400"
+                    className="w-full px-3 py-2 bg-slate-950 border border-emerald-500/40 rounded-lg text-base font-bold text-emerald-300"
                   />
                 </div>
               </div>
@@ -1111,7 +1205,7 @@ export default function HomePage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-semibold cursor-pointer"
+                  className="px-5 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-xl text-xs font-semibold cursor-pointer shadow"
                 >
                   Hedefleri Kaydet ve Uygula
                 </button>
@@ -1123,38 +1217,41 @@ export default function HomePage() {
 
       <main className="max-w-6xl mx-auto px-4 py-8">
         {isInitializing && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">
-            ALES ve YDS/YÖKDİL çalışma profillerin hazırlanıyor...
+          <div className="bg-slate-900 border border-indigo-500/30 rounded-2xl p-8 text-center text-sm text-indigo-300">
+            ALES, YDS ve YÖKDİL çalışma profillerin hazırlanıyor...
           </div>
         )}
 
         {/* 1. SEKME: GENEL PERFORMANS & YERLEŞTİRME SİMÜLATÖRÜ */}
         {!isInitializing && activeTab === "dashboard" && (
           <div className="space-y-6">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            {/* RENKLİ AKADEMİK HEDEF KİMLİK KARTI */}
+            <div className="bg-gradient-to-r from-indigo-950/70 via-slate-900 to-purple-950/50 border border-indigo-500/40 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-lg shadow-indigo-950/20">
               <div className="flex flex-wrap items-center gap-4">
-                <div className="p-3 bg-indigo-600/20 border border-indigo-500/30 rounded-xl text-indigo-400">
+                <div className="p-3 bg-gradient-to-br from-indigo-500/30 to-purple-500/30 border border-indigo-400/40 rounded-xl text-indigo-300">
                   <Building2 className="w-6 h-6" />
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-base font-bold text-slate-100">{academicProfile.targetUniversity}</span>
-                    <span className="px-2.5 py-0.5 bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 rounded-md text-xs font-semibold">
+                    <span className="text-base font-bold text-white">{academicProfile.targetUniversity}</span>
+                    <span className="px-2.5 py-0.5 bg-indigo-500/20 text-indigo-200 border border-indigo-400/40 rounded-md text-xs font-semibold">
                       {academicProfile.targetDepartment} • {academicProfile.programType}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
                     <span className="flex items-center gap-1 text-amber-300 font-semibold">
                       <Compass className="w-3.5 h-3.5" />
-                      Girmesi Gereken Puan Türü: {academicProfile.alesTrack}
+                      {academicProfile.alesTrack}
                     </span>
-                    <span>•</span>
-                    <span>
-                      ALES Hedefi: <strong className="text-slate-200">{academicProfile.alesTargetScore}</strong>
+                    <span className="text-slate-600">•</span>
+                    <span className="flex items-center gap-1 text-emerald-300 font-semibold">
+                      <Languages className="w-3.5 h-3.5" />
+                      {academicProfile.languageExamTrack}
                     </span>
-                    <span>•</span>
+                    <span className="text-slate-600">•</span>
                     <span>
-                      YDS/YÖKDİL Hedefi: <strong className="text-slate-200">{academicProfile.ydsTargetScore}</strong>
+                      Hedefler: ALES <strong className="text-indigo-300">{academicProfile.alesTargetScore}</strong> / Dil{" "}
+                      <strong className="text-emerald-300">{academicProfile.ydsTargetScore}</strong>
                     </span>
                   </div>
                 </div>
@@ -1163,32 +1260,35 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={handleOpenProfileModal}
-                className="px-3.5 py-2 bg-slate-950 hover:bg-slate-800 border border-slate-700 rounded-xl text-xs font-medium text-indigo-300 flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/40 rounded-xl text-xs font-semibold text-indigo-200 flex items-center gap-1.5 cursor-pointer transition"
               >
                 <UserCog className="w-3.5 h-3.5" />
                 Hedeflerimi Düzenle
               </button>
             </div>
 
-            <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 border border-indigo-500/30 rounded-2xl p-6">
+            {/* YÜKSEK LİSANS YERLEŞTİRME PUANI SİMÜLATÖRÜ */}
+            <div className="bg-gradient-to-br from-slate-900 via-indigo-950/35 to-emerald-950/25 border border-indigo-500/35 rounded-2xl p-6 shadow-xl">
               <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2.5 bg-indigo-600/20 rounded-xl text-indigo-400">
+                  <div className="p-2.5 bg-gradient-to-br from-emerald-500/25 to-indigo-500/25 border border-emerald-400/30 rounded-xl text-emerald-300">
                     <TrendingUp className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-semibold text-base">Yüksek Lisans Başvuru Puanı Simülatörü</h2>
+                    <h2 className="font-semibold text-base text-white">Yüksek Lisans Başvuru Puanı Simülatörü</h2>
                     <p className="text-xs text-slate-400">
-                      {academicProfile.alesTrack} ve YDS denemelerinden aldığın son puanlar ile lisans ortalamanı
-                      anlık birleştirir.
+                      {academicProfile.alesTrack} ve {academicProfile.languageExamTrack.split(" ")[0]} sonuçların ile
+                      lisans ortalamanı anlık birleştirir.
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 bg-slate-950/80 border border-slate-800 px-4 py-2.5 rounded-xl">
+                <div className="flex items-center gap-3 bg-slate-950/90 border border-indigo-500/30 px-4 py-2.5 rounded-xl">
                   <div>
                     <div className="text-[11px] text-slate-400">Güncel Yerleştirme Puanın</div>
-                    <div className="text-2xl font-bold text-indigo-400">{compositeGradScore}</div>
+                    <div className="text-2xl font-extrabold bg-gradient-to-r from-indigo-300 to-emerald-300 bg-clip-text text-transparent">
+                      {compositeGradScore}
+                    </div>
                   </div>
                   <div className="h-8 w-px bg-slate-800" />
                   <div>
@@ -1201,23 +1301,25 @@ export default function HomePage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
-                <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-xl">
-                  <span className="text-slate-400 block mb-1">Son ALES (%{alesWeight})</span>
+                <div className="bg-slate-950/80 border border-indigo-500/25 p-3 rounded-xl">
+                  <span className="text-indigo-300 block mb-1">Son ALES (%{alesWeight})</span>
                   <div className="flex items-baseline justify-between">
-                    <span className="text-base font-bold text-slate-100">{latestAlesScore || "Girilmedi"}</span>
+                    <span className="text-base font-bold text-white">{latestAlesScore || "Girilmedi"}</span>
                     <span className="text-[11px] text-indigo-400">Hedef: {academicProfile.alesTargetScore}</span>
                   </div>
                 </div>
 
-                <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-xl">
-                  <span className="text-slate-400 block mb-1">Son YDS/YÖKDİL (%{ydsWeight})</span>
+                <div className="bg-slate-950/80 border border-emerald-500/25 p-3 rounded-xl">
+                  <span className="text-emerald-300 block mb-1">
+                    Son {academicProfile.languageExamTrack.split(" ")[0]} (%{ydsWeight})
+                  </span>
                   <div className="flex items-baseline justify-between">
-                    <span className="text-base font-bold text-slate-100">{latestYdsScore || "Girilmedi"}</span>
+                    <span className="text-base font-bold text-white">{effectiveLangScore || "Girilmedi"}</span>
                     <span className="text-[11px] text-emerald-400">Hedef: {academicProfile.ydsTargetScore}</span>
                   </div>
                 </div>
 
-                <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-xl">
+                <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-xl">
                   <label className="text-slate-400 block mb-1">Lisans GNO (100&apos;lük)</label>
                   <input
                     type="number"
@@ -1230,7 +1332,7 @@ export default function HomePage() {
                   />
                 </div>
 
-                <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-xl">
+                <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-xl">
                   <label className="text-slate-400 block mb-1">Hedef Yerleştirme</label>
                   <input
                     type="number"
@@ -1243,7 +1345,7 @@ export default function HomePage() {
                   />
                 </div>
 
-                <div className="sm:col-span-2 bg-slate-950/70 border border-slate-800 p-3 rounded-xl space-y-2">
+                <div className="sm:col-span-2 bg-slate-950/80 border border-slate-800 p-3 rounded-xl space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400">Özel Ağırlık Oranları (%)</span>
                     <span
@@ -1270,7 +1372,7 @@ export default function HomePage() {
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-400 block mb-0.5">YDS %</label>
+                      <label className="text-[10px] text-slate-400 block mb-0.5">Dil %</label>
                       <input
                         type="number"
                         min={0}
@@ -1296,19 +1398,20 @@ export default function HomePage() {
               </div>
             </div>
 
+            {/* SEÇİLİ SINAVIN ÖZET KARTLARI (RENKLİ ÜST VURGULU) */}
             {analytics && (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+                  <div className="bg-slate-900/90 border border-slate-800 border-t-2 border-t-indigo-500 p-5 rounded-xl shadow-md">
                     <div className="flex items-center justify-between text-slate-400 text-xs mb-2">
-                      <span>{analytics.exam_title.replace("Hazır Şablonu", "")} SON PUAN</span>
+                      <span>{getExamDisplayLabel(analytics.exam_title)} SON PUAN</span>
                       <Target className="w-4 h-4 text-indigo-400" />
                     </div>
-                    <div className="text-2xl font-bold">{analytics.latest_score}</div>
+                    <div className="text-2xl font-bold text-white">{analytics.latest_score}</div>
                     <div className="text-xs text-indigo-400 mt-1">Profil Hedefin: {customExamTargetScore} puan</div>
                   </div>
 
-                  <div className="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+                  <div className="bg-slate-900/90 border border-slate-800 border-t-2 border-t-amber-500 p-5 rounded-xl shadow-md">
                     <div className="flex items-center justify-between text-slate-400 text-xs mb-2">
                       <span>PROFİL HEDEFİNE KALAN</span>
                       <AlertTriangle className="w-4 h-4 text-amber-400" />
@@ -1321,17 +1424,17 @@ export default function HomePage() {
 
                   <div
                     onClick={() => setActiveTab("attempts_list")}
-                    className="bg-slate-900 hover:border-indigo-500/50 border border-slate-800 p-5 rounded-xl cursor-pointer transition"
+                    className="bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 border-t-2 border-t-emerald-500 p-5 rounded-xl cursor-pointer transition shadow-md"
                   >
                     <div className="flex items-center justify-between text-slate-400 text-xs mb-2">
                       <span>ÇÖZÜLEN DENEME SAYISI</span>
                       <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                     </div>
                     <div className="text-2xl font-bold text-emerald-400">{analytics.total_attempts}</div>
-                    <div className="text-xs text-indigo-400 mt-1">Tüm denemeleri incele →</div>
+                    <div className="text-xs text-emerald-300/80 mt-1">Tüm denemeleri incele →</div>
                   </div>
 
-                  <div className="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+                  <div className="bg-slate-900/90 border border-slate-800 border-t-2 border-t-sky-500 p-5 rounded-xl shadow-md">
                     <div className="flex items-center justify-between text-slate-400 text-xs mb-2">
                       <span>ÖNBELLEK DURUMU</span>
                       {analytics.source === "redis_cache" ? (
@@ -1340,17 +1443,19 @@ export default function HomePage() {
                         <Database className="w-4 h-4 text-sky-400" />
                       )}
                     </div>
-                    <div className="text-sm font-semibold mt-1">
+                    <div className="text-sm font-semibold mt-1 text-sky-300">
                       {analytics.source === "redis_cache" ? "Redis Cache Aktif" : "PostgreSQL Canlı"}
                     </div>
                     <div className="text-xs text-slate-500 mt-1">Kümülatif performans analitiği</div>
                   </div>
                 </div>
 
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-lg">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
                     <div>
-                      <h3 className="font-semibold">Tüm Denemelerin Ortak Konu Analizi (En Zayıftan En Güçlüye)</h3>
+                      <h3 className="font-semibold text-white">
+                        Tüm Denemelerin Ortak Konu Analizi (En Zayıftan En Güçlüye)
+                      </h3>
                       <p className="text-xs text-slate-400">
                         Tek tek deneme analizleri için &quot;Denemelerim &amp; Bireysel Analiz&quot; sekmesine geçebilirsin.
                       </p>
@@ -1364,7 +1469,7 @@ export default function HomePage() {
                       </button>
                       <button
                         onClick={() => setActiveTab("attempt")}
-                        className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-xs font-medium cursor-pointer"
+                        className="px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-lg text-xs font-medium cursor-pointer shadow"
                       >
                         + Yeni Deneme Ekle
                       </button>
@@ -1372,11 +1477,11 @@ export default function HomePage() {
                   </div>
 
                   {analytics.total_attempts === 0 ? (
-                    <div className="p-8 text-center bg-slate-950/60 border border-slate-800/80 rounded-xl space-y-3">
+                    <div className="p-8 text-center bg-slate-950/70 border border-indigo-500/20 rounded-xl space-y-3">
                       <p className="text-sm text-slate-300">Bu sınav türü için henüz deneme kaydı girmedin.</p>
                       <button
                         onClick={() => setActiveTab("attempt")}
-                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-xs font-medium cursor-pointer"
+                        className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-lg text-xs font-medium cursor-pointer"
                       >
                         İlk Deneme Analizini Ekle
                       </button>
@@ -1396,10 +1501,10 @@ export default function HomePage() {
                             <div
                               className={`h-full rounded-full transition-all ${
                                 t.accuracy_percent < 50
-                                  ? "bg-rose-500"
+                                  ? "bg-gradient-to-r from-rose-600 to-pink-500"
                                   : t.accuracy_percent < 75
-                                  ? "bg-amber-400"
-                                  : "bg-emerald-500"
+                                  ? "bg-gradient-to-r from-amber-500 to-yellow-400"
+                                  : "bg-gradient-to-r from-emerald-500 to-teal-400"
                               }`}
                               style={{ width: `${t.accuracy_percent}%` }}
                             />
@@ -1417,14 +1522,14 @@ export default function HomePage() {
         {/* 2. SEKME: DENEMELERİM & HER DENEME İÇİN AYRI ANALİZ */}
         {!isInitializing && activeTab === "attempts_list" && (
           <div className="space-y-6">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="p-3 bg-indigo-600/20 border border-indigo-500/30 rounded-xl text-indigo-400">
                   <Award className="w-6 h-6" />
                 </div>
                 <div>
                   <h2 className="text-lg font-bold">
-                    {activeExam ? activeExam.title.replace("Hazır Şablonu", "").trim() : ""} Deneme Arşivi
+                    {activeExam ? getExamDisplayLabel(activeExam.title) : ""} Deneme Arşivi
                   </h2>
                   <p className="text-xs text-slate-400">
                     Bu sınav türünde toplam <strong className="text-slate-200">{activeExamAttempts.length} deneme</strong>{" "}
@@ -1436,7 +1541,7 @@ export default function HomePage() {
 
               <button
                 onClick={() => setActiveTab("attempt")}
-                className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow"
+                className="px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow"
               >
                 <PlusCircle className="w-4 h-4" />
                 {activeExamAttempts.length + 1}. Denemeyi Ekle
@@ -1444,7 +1549,7 @@ export default function HomePage() {
             </div>
 
             {activeExamAttempts.length === 0 ? (
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center space-y-3">
+              <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-12 text-center space-y-3">
                 <FileSpreadsheet className="w-12 h-12 text-slate-600 mx-auto" />
                 <h3 className="text-base font-semibold">Henüz Kayıtlı Denemen Yok</h3>
                 <p className="text-xs text-slate-400 max-w-md mx-auto">
@@ -1453,7 +1558,7 @@ export default function HomePage() {
                 </p>
                 <button
                   onClick={() => setActiveTab("attempt")}
-                  className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-xs font-medium cursor-pointer"
+                  className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-lg text-xs font-medium cursor-pointer"
                 >
                   1. Denemeyi Oluştur
                 </button>
@@ -1479,7 +1584,7 @@ export default function HomePage() {
                         }}
                         className={`rounded-2xl p-5 border bg-gradient-to-br ${palette.bg} transition-all cursor-pointer select-none ${
                           isSelected
-                            ? `${palette.border} ring-2 ring-indigo-500/60 scale-[1.01] shadow-xl`
+                            ? `${palette.border} ring-2 ring-indigo-400/70 scale-[1.01] shadow-xl`
                             : "border-slate-800 hover:border-slate-700 opacity-85 hover:opacity-100"
                         }`}
                       >
@@ -1499,7 +1604,7 @@ export default function HomePage() {
                         </div>
 
                         <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                          <span className="text-slate-300 font-semibold">{att.total_net} Net</span>
+                          <span className="text-slate-200 font-semibold">{att.total_net} Net</span>
                           <span className="text-slate-400">
                             {att.total_correct}D / {att.total_wrong}Y / {att.total_empty}B
                           </span>
@@ -1510,7 +1615,7 @@ export default function HomePage() {
                 </div>
 
                 {selectedAttemptDetail && activeExam && (
-                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+                  <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
                       <div>
                         <div className="flex items-center gap-2">
@@ -1533,9 +1638,8 @@ export default function HomePage() {
                       <button
                         type="button"
                         onClick={() => handleCreateCardsFromSpecificAttempt(selectedAttemptDetail)}
-                        className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+                        className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-xl text-xs font-medium cursor-pointer"
                       >
-                        <Sparkles className="w-3.5 h-3.5" />
                         Bu Denemedeki Yanlışları Tekrar Kartlarına Aktar
                       </button>
                     </div>
@@ -1618,7 +1722,7 @@ export default function HomePage() {
 
         {/* 3. SEKME: YENİ DENEME EKLE */}
         {!isInitializing && activeTab === "attempt" && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-5">
             {!activeExam ? (
               <div className="text-center py-8 text-sm text-slate-400">
                 Sınav profili yükleniyor, lütfen sayfayı yenileyin.
@@ -1631,9 +1735,12 @@ export default function HomePage() {
                       <span className="px-2.5 py-0.5 bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 rounded-md text-xs font-bold">
                         {activeExamAttempts.length + 1}. Deneme Kaydı
                       </span>
+                      <span className="text-xs text-slate-400">
+                        Toplam {activeExam.topics.reduce((acc, t) => acc + t.question_count, 0)} Soru
+                      </span>
                     </div>
                     <h3 className="font-semibold text-lg mt-1">
-                      {activeExam.title.replace("Hazır Şablonu", "").trim()} — Deneme Analizi Gir
+                      {getExamDisplayLabel(activeExam.title)} — Deneme Analizi Gir
                     </h3>
                     <p className="text-xs text-slate-400">
                       Doğru ve yanlış sayılarını girdiğinde boş sayısı otomatik hesaplanır.
@@ -1677,9 +1784,8 @@ export default function HomePage() {
                         <button
                           type="button"
                           onClick={handleCreateCardsFromWeakTopics}
-                          className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+                          className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium cursor-pointer"
                         >
-                          <Sparkles className="w-3.5 h-3.5" />
                           Zayıf Konuları {activeExamAttempts.length}. Deneme Kartlarına Ekle
                         </button>
                       </div>
@@ -1700,10 +1806,10 @@ export default function HomePage() {
                     return (
                       <div
                         key={topic.id}
-                        className="p-3.5 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between gap-3"
+                        className="p-3.5 bg-slate-950/90 border border-slate-800 hover:border-slate-700 rounded-xl flex items-center justify-between gap-3 transition"
                       >
                         <div>
-                          <div className="font-medium text-sm">{topic.name}</div>
+                          <div className="font-medium text-sm text-slate-200">{topic.name}</div>
                           <div className="text-xs text-slate-500">{topic.question_count} soru</div>
                         </div>
                         <div className="flex items-center gap-2.5 text-xs">
@@ -1750,7 +1856,7 @@ export default function HomePage() {
 
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-sm font-medium cursor-pointer"
+                  className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-lg text-sm font-medium cursor-pointer shadow-lg shadow-indigo-600/20"
                 >
                   {activeExamAttempts.length + 1}. Denemeyi Kaydet ve Analiz Oluştur
                 </button>
@@ -1770,8 +1876,8 @@ export default function HomePage() {
                     Deneme Bazlı Tekrar Kartları (Bir Deneme Seçin)
                   </h2>
                   <p className="text-xs text-slate-400">
-                    Her deneme kartının üzerinde ALES (Sayısal/Sözel) ve YDS sonuçların yer alır. Üzerine tıklayarak o
-                    denemeden öğrendiklerini sınırsızca ekleyebilir ve dilediğin an düzenleyebilirsin.
+                    Her deneme kartının üzerinde ALES, YDS ve YÖKDİL sonuçların yer alır. Üzerine tıklayarak o denemeden
+                    öğrendiklerini sınırsızca ekleyebilir ve dilediğin an düzenleyebilirsin.
                   </p>
                 </div>
 
@@ -1796,14 +1902,14 @@ export default function HomePage() {
                       setIsCardFlipped(false);
                       setEditingCardId(null);
                     }}
-                    className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-semibold text-white cursor-pointer shadow transition"
+                    className="px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-xl text-xs font-semibold text-white cursor-pointer shadow transition"
                   >
                     + Yeni Deneme Kartı
                   </button>
                 </div>
               </div>
 
-              {/* 3 SÜTUNLU IZGARA: KARTLAR YANA DOĞRU ARTAR, HER 3 KARTTA ALT SATIRA İNER */}
+              {/* 3 SÜTUNLU RENKLİ DENEME SETİ KARTLARI */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {deckAttemptFolders.map((folder, idx) => {
                   const palette = CARD_PALETTES[idx % CARD_PALETTES.length];
@@ -1818,9 +1924,9 @@ export default function HomePage() {
                         setIsCardFlipped(false);
                         setEditingCardId(null);
                       }}
-                      className={`rounded-2xl p-5 border bg-gradient-to-br ${palette.bg} transition-all cursor-pointer select-none space-y-4 ${
+                      className={`rounded-2xl p-5 border bg-gradient-to-br ${palette.bg} transition-all cursor-pointer select-none space-y-3.5 ${
                         isSelected
-                          ? `${palette.border} ring-2 ring-indigo-500/70 shadow-xl scale-[1.01]`
+                          ? `${palette.border} ring-2 ring-indigo-400/70 shadow-xl scale-[1.01]`
                           : "border-slate-800 hover:border-slate-700 opacity-85 hover:opacity-100"
                       }`}
                     >
@@ -1836,10 +1942,11 @@ export default function HomePage() {
                         </span>
                       </div>
 
-                      <div className="space-y-1.5 text-xs">
+                      {/* ALES ÖZETİ */}
+                      <div className="space-y-1 text-xs">
                         <div className="flex items-center justify-between font-bold text-slate-200 border-b border-slate-800/60 pb-1">
-                          <span className="underline decoration-indigo-400/60">ALES</span>
-                          <span className="underline decoration-indigo-400/60 text-slate-400">Net</span>
+                          <span className="text-indigo-300">ALES</span>
+                          <span className="text-slate-400">Net</span>
                         </div>
                         {folder.alesAtt ? (
                           <>
@@ -1859,38 +1966,46 @@ export default function HomePage() {
                             </div>
                           </>
                         ) : (
-                          <div className="text-[11px] text-slate-500 italic py-1">
-                            {folder.attemptNum}. ALES denemesi henüz girilmedi
-                          </div>
+                          <div className="text-[11px] text-slate-500 italic">Girilmedi</div>
                         )}
                       </div>
 
-                      <div className="space-y-1.5 text-xs">
-                        <div className="flex items-center justify-between font-bold text-slate-200 border-b border-slate-800/60 pb-1">
-                          <span className="underline decoration-emerald-400/60">YDS / YÖKDİL</span>
-                          <span className="underline decoration-emerald-400/60 text-slate-400">Net</span>
+                      {/* YDS & YÖKDİL ÖZETİ */}
+                      <div className="grid grid-cols-2 gap-2 text-xs">
+                        <div className="bg-slate-950/60 border border-slate-800/80 p-2 rounded-lg">
+                          <div className="font-bold text-emerald-300 mb-0.5">YDS</div>
+                          {folder.ydsAtt ? (
+                            <div className="text-slate-300 text-[11px]">
+                              {folder.ydsAtt.total_correct}D {folder.ydsAtt.total_wrong}Y •{" "}
+                              <strong className="text-emerald-300">{folder.ydsAtt.total_net} Net</strong>
+                            </div>
+                          ) : (
+                            <div className="text-[10px] text-slate-500 italic">Girilmedi</div>
+                          )}
                         </div>
-                        {folder.ydsAtt ? (
-                          <div className="flex items-center justify-between text-slate-300">
-                            <span>
-                              {folder.ydsAtt.total_correct}D {folder.ydsAtt.total_wrong}Y{" "}
-                              {folder.ydsAtt.total_empty > 0 ? `${folder.ydsAtt.total_empty}B` : ""}
-                            </span>
-                            <span className="font-bold text-emerald-300">{folder.ydsAtt.total_net}</span>
-                          </div>
-                        ) : (
-                          <div className="text-[11px] text-slate-500 italic py-0.5">
-                            {folder.attemptNum}. YDS denemesi henüz girilmedi
-                          </div>
-                        )}
+
+                        <div className="bg-slate-950/60 border border-slate-800/80 p-2 rounded-lg">
+                          <div className="font-bold text-amber-300 mb-0.5">YÖKDİL</div>
+                          {folder.yokdilAtt ? (
+                            <div className="text-slate-300 text-[11px]">
+                              {folder.yokdilAtt.total_correct}D {folder.yokdilAtt.total_wrong}Y •{" "}
+                              <strong className="text-amber-300">{folder.yokdilAtt.total_net} Net</strong>
+                            </div>
+                          ) : (
+                            <div className="text-[10px] text-slate-500 italic">Girilmedi</div>
+                          )}
+                        </div>
                       </div>
 
-                      <div className="pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
-                        <span className="px-2 py-0.5 rounded bg-slate-950/80 text-slate-300 border border-slate-800">
-                          ALES Kartı: <strong>{folder.alesCardCount}</strong>
+                      <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] gap-1">
+                        <span className="px-2 py-0.5 rounded bg-slate-950/80 text-indigo-300 border border-slate-800">
+                          ALES: <strong>{folder.alesCardCount}</strong>
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-slate-950/80 text-slate-300 border border-slate-800">
-                          YDS Kartı: <strong>{folder.ydsCardCount}</strong>
+                        <span className="px-2 py-0.5 rounded bg-slate-950/80 text-emerald-300 border border-slate-800">
+                          YDS: <strong>{folder.ydsCardCount}</strong>
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-slate-950/80 text-amber-300 border border-slate-800">
+                          YÖKDİL: <strong>{folder.yokdilCardCount}</strong>
                         </span>
                       </div>
                     </div>
@@ -1899,7 +2014,8 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="bg-slate-900 border border-indigo-500/30 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            {/* SEÇİLİ DENEME İÇERİĞİ VE SINAV GEÇİŞİ */}
+            <div className="bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-3 py-1.5 bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 rounded-xl text-xs font-extrabold mr-1">
                   {selectedDeckAttemptNumber}. Deneme İçeriği:
@@ -1907,6 +2023,7 @@ export default function HomePage() {
                 {myExams.map((exam) => {
                   const isSelected = exam.id === selectedExamId;
                   const count = setCountByExamId[exam.id] || 0;
+                  const theme = getExamTheme(exam.title);
                   return (
                     <button
                       key={exam.id}
@@ -1914,14 +2031,14 @@ export default function HomePage() {
                       onClick={() => setSelectedExamId(exam.id)}
                       className={`px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 cursor-pointer border ${
                         isSelected
-                          ? "bg-indigo-600 text-white border-indigo-500 shadow"
+                          ? `${theme.activeBtn} border-transparent`
                           : "bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200"
                       }`}
                     >
-                      <span>{exam.title.replace("Hazır Şablonu", "").trim()} Kartları</span>
+                      <span>{getExamDisplayLabel(exam.title)} Kartları</span>
                       <span
                         className={`px-2 py-0.5 rounded-full text-[11px] ${
-                          isSelected ? "bg-indigo-800 text-indigo-100" : "bg-slate-800 text-slate-300"
+                          isSelected ? theme.badge : "bg-slate-800 text-slate-300"
                         }`}
                       >
                         {count}
@@ -2008,7 +2125,7 @@ export default function HomePage() {
                       : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-slate-200"
                   }`}
                 >
-                  Tüm {activeExam.title.replace("Hazır Şablonu", "").trim()} Konuları
+                  Tüm {getExamDisplayLabel(activeExam.title)} Konuları
                 </button>
                 {activeExam.topics.map((topic) => (
                   <button
@@ -2035,14 +2152,14 @@ export default function HomePage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <form
                 onSubmit={handleCreateCard}
-                className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 h-fit"
+                className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4 h-fit shadow-lg"
               >
                 <div>
                   <span className="inline-block px-2 py-0.5 bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 rounded text-[11px] font-bold mb-1.5">
                     {selectedDeckAttemptNumber}. Deneme Notu
                   </span>
                   <h3 className="font-semibold">
-                    {activeExam ? activeExam.title.replace("Hazır Şablonu", "").trim() : ""} Öğrenilen Bilgi Ekle
+                    {activeExam ? getExamDisplayLabel(activeExam.title) : ""} Öğrenilen Bilgi Ekle
                   </h3>
                   <p className="text-xs text-slate-400 mt-0.5">
                     Bu denemeden öğrendiğin kelime, kural veya çözüm yöntemlerini sınır olmadan ekleyebilirsin.
@@ -2105,7 +2222,7 @@ export default function HomePage() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-sm font-medium cursor-pointer"
+                  className="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-lg text-sm font-medium cursor-pointer shadow"
                 >
                   {selectedDeckAttemptNumber}. Deneme Kartlarına Ekle
                 </button>
@@ -2114,11 +2231,11 @@ export default function HomePage() {
               <div className="lg:col-span-2">
                 {cardSubView === "study" ? (
                   studyDeckList.length === 0 || !currentCard ? (
-                    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center space-y-3">
+                    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-12 text-center space-y-3">
                       <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
                       <h3 className="text-lg font-semibold">
                         {selectedDeckAttemptNumber}. Deneme —{" "}
-                        {activeExam ? activeExam.title.replace("Hazır Şablonu", "").trim() : ""} Kartı Bulunmuyor
+                        {activeExam ? getExamDisplayLabel(activeExam.title) : ""} Kartı Bulunmuyor
                       </h3>
                       <p className="text-sm text-slate-400 max-w-md mx-auto">
                         Sol taraftaki formdan {selectedDeckAttemptNumber}. denemede öğrendiğin bilgileri sınırsızca
@@ -2166,7 +2283,6 @@ export default function HomePage() {
                         </div>
                       </div>
 
-                      {/* İNTERAKTİF FLASHCARD (DÜZENLEME MODU DESTEKLİ) */}
                       {editingCardId === currentCard.id ? (
                         <form
                           onSubmit={handleSaveEditCard}
@@ -2262,16 +2378,16 @@ export default function HomePage() {
                           onClick={() => setIsCardFlipped(!isCardFlipped)}
                           className={`min-h-[270px] rounded-2xl p-8 border transition-all duration-300 flex flex-col justify-between cursor-pointer select-none shadow-xl ${
                             isCardFlipped
-                              ? "bg-gradient-to-br from-indigo-950/60 via-slate-900 to-slate-900 border-indigo-500/50"
-                              : "bg-slate-900 hover:border-slate-700 border-slate-800"
+                              ? "bg-gradient-to-br from-indigo-950/75 via-purple-950/40 to-slate-900 border-indigo-400/60"
+                              : "bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/30 hover:border-indigo-500/40 border-slate-800"
                           }`}
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="px-2.5 py-1 rounded-md bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 font-bold">
+                              <span className="px-2.5 py-1 rounded-md bg-indigo-600/25 text-indigo-200 border border-indigo-400/40 font-bold">
                                 {selectedDeckAttemptNumber}. Deneme
                               </span>
-                              <span className="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 font-medium">
+                              <span className="px-2.5 py-1 rounded-md bg-slate-800/90 text-slate-200 font-medium">
                                 {topicNameById[currentCard.topic_id]}
                               </span>
                               <span
@@ -2305,15 +2421,15 @@ export default function HomePage() {
                           </div>
 
                           <div className="my-6 text-center space-y-3">
-                            <div className="text-[11px] uppercase tracking-wider text-slate-500">
+                            <div className="text-[11px] uppercase tracking-wider text-slate-400">
                               {isCardFlipped ? "Çözüm / Öğrenilen Not" : "Soru / Kavram (Cevabı görmek için tıkla)"}
                             </div>
-                            <div className="text-lg sm:text-xl font-semibold leading-relaxed text-slate-100">
+                            <div className="text-lg sm:text-xl font-semibold leading-relaxed text-white">
                               {isCardFlipped ? currentCard.back_content : currentCard.front_content}
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-center text-xs text-indigo-400 gap-1.5">
+                          <div className="flex items-center justify-center text-xs text-indigo-300 gap-1.5">
                             <RotateCcw className="w-3.5 h-3.5" />
                             <span>{isCardFlipped ? "Ön yüze dönmek için tıkla" : "Kartı çevir"}</span>
                           </div>
@@ -2322,7 +2438,7 @@ export default function HomePage() {
 
                       {editingCardId !== currentCard.id &&
                         (isCardFlipped ? (
-                          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
                             <div className="text-xs text-slate-400 text-center">
                               Hatırlama düzeyini seç — SM-2 algoritması zorluk katsayısını güncelleyip sonraki karta geçer:
                             </div>
@@ -2365,7 +2481,7 @@ export default function HomePage() {
                           <button
                             type="button"
                             onClick={() => setIsCardFlipped(true)}
-                            className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-sm font-medium cursor-pointer transition"
+                            className="w-full py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-xl text-sm font-medium cursor-pointer transition shadow-lg shadow-indigo-600/20"
                           >
                             Cevabı Göster
                           </button>
@@ -2373,12 +2489,11 @@ export default function HomePage() {
                     </div>
                   )
                 ) : (
-                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                  <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="font-semibold">
                         {selectedDeckAttemptNumber}. Deneme —{" "}
-                        {activeExam ? activeExam.title.replace("Hazır Şablonu", "").trim() : ""} Kartları (
-                        {examAllCards.length} Adet)
+                        {activeExam ? getExamDisplayLabel(activeExam.title) : ""} Kartları ({examAllCards.length} Adet)
                       </h3>
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-slate-400">Sınırsız kart eklenebilir</span>
